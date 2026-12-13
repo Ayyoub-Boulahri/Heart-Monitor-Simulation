@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heart Monitor Test</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; }
+        canvas { display: block; margin: 10px auto; border: 1px solid #333; }
+        #vitals { text-align: center; font-size: 24px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <div id="vitals">Connecting...</div>
+    <canvas id="ecg" width="800" height="150"></canvas>
+    <canvas id="ppg" width="800" height="150"></canvas>
+    <canvas id="abp" width="800" height="150"></canvas>
+    <canvas id="resp" width="800" height="150"></canvas>
+    <canvas id="etco2" width="800" height="150"></canvas>
+
+    <script>
+        const channels = {
+            ecg:   { canvas: document.getElementById('ecg'),   color: '#00ff00', data: [], label: 'ECG' },
+            ppg:   { canvas: document.getElementById('ppg'),   color: '#ffff00', data: [], label: 'SpO2 Pleth' },
+            abp:   { canvas: document.getElementById('abp'),   color: '#ff0000', data: [], label: 'ABP' },
+            resp:  { canvas: document.getElementById('resp'),  color: '#00ffff', data: [], label: 'Resp' },
+            etco2: { canvas: document.getElementById('etco2'), color: '#ffffff', data: [], label: 'ETCO2' }
+        };
+
+        const MAX_POINTS = 800;
+
+        function drawChannel(ch) {
+            const ctx = ch.canvas.getContext('2d');
+            const w = ch.canvas.width, h = ch.canvas.height;
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, w, h);
+
+            if (ch.data.length < 2) return;
+
+            const min = Math.min(...ch.data);
+            const max = Math.max(...ch.data);
+            const range = max - min || 1;
+
+            ctx.strokeStyle = ch.color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i < ch.data.length; i++) {
+                const x = (i / MAX_POINTS) * w;
+                const y = h - ((ch.data[i] - min) / range) * (h - 20) - 10;
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = ch.color;
+            ctx.font = '12px monospace';
+            ctx.fillText(ch.label, 5, 15);
+        }
+
+        const ws = new WebSocket('ws://localhost:8765');
+
+        ws.onmessage = (event) => {
+            const pkt = JSON.parse(event.data);
+
+            for (const name in channels) {
+                const ch = channels[name];
+                ch.data.push(...pkt[name]);
+                if (ch.data.length > MAX_POINTS) {
+                    ch.data = ch.data.slice(-MAX_POINTS);
+                }
+                drawChannel(ch);
+            }
+
+            if (pkt.vitals) {
+                const v = pkt.vitals;
+                document.getElementById('vitals').innerHTML =
+                    `HR: ${v.hr} | SpO2: ${v.spo2}% | BP: ${v.bp_sys}/${v.bp_dia} (${v.bp_mean}) | RR: ${v.rr} | Temp: ${v.temp}°C`;
+            }
+        };
+
+        ws.onopen = () => document.getElementById('vitals').textContent = 'Connected!';
+        ws.onerror = () => document.getElementById('vitals').textContent = 'Connection error';
+    </script>
+</body>
+</html>
