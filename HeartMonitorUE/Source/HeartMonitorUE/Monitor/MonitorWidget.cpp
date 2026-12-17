@@ -13,10 +13,12 @@ void UMonitorWidget::NativeConstruct()
 void UMonitorWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
+}
 
-    if (!WSClient) return;
-
+void UMonitorWidget::OnVitals(const FVitalsData& V)
+{
     // Append new samples to history
+
     ECGHistory.Append(WSClient->ECGBuffer);
     PPGHistory.Append(WSClient->PPGBuffer);
     ETCO2History.Append(WSClient->ETCO2Buffer);
@@ -28,13 +30,21 @@ void UMonitorWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         PPGHistory.RemoveAt(0, PPGHistory.Num() - MaxPoints);
     if (ETCO2History.Num() > MaxPoints)
         ETCO2History.RemoveAt(0, ETCO2History.Num() - MaxPoints);
-}
 
-void UMonitorWidget::OnVitals(const FVitalsData& V)
-{
     if (HRText) HRText->SetText(FText::FromString(FString::Printf(TEXT("%d"), V.HR)));
     if (SpO2Text) SpO2Text->SetText(FText::FromString(FString::Printf(TEXT("%d%%"), V.SpO2)));
     if (BPText) BPText->SetText(FText::FromString(FString::Printf(TEXT("%d/%d (%d)"), V.BPSys, V.BPDia, V.BPMean)));
     if (RRText) RRText->SetText(FText::FromString(FString::Printf(TEXT("%d"), V.RR)));
     if (TempText) TempText->SetText(FText::FromString(FString::Printf(TEXT("%.1f°C"), V.Temp)));
+}
+
+void UMonitorWidget::NativeDestruct()
+{
+    if (WSClient)
+    {
+        WSClient->OnVitalsReceived.RemoveDynamic(this, &UMonitorWidget::OnVitals);
+        WSClient->Disconnect();
+        WSClient = nullptr;
+    }
+    Super::NativeDestruct();
 }

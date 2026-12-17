@@ -10,10 +10,10 @@ void UMonitorWSClient::Connect(const FString& URL)
 
     WebSocket = FWebSocketsModule::Get().CreateWebSocket(URL, TEXT("ws"));
 
-    WebSocket->OnConnected().AddLambda([this]() { OnConnected(); });
-    WebSocket->OnConnectionError().AddLambda([this](const FString& Err) { OnConnectionError(Err); });
-    WebSocket->OnClosed().AddLambda([this](int32 Code, const FString& Reason, bool Clean) { OnClosed(Code, Reason, Clean); });
-    WebSocket->OnMessage().AddLambda([this](const FString& Msg) { OnMessage(Msg); });
+    WebSocket->OnConnected().AddWeakLambda(this, [this]() { OnConnected(); });
+    WebSocket->OnConnectionError().AddWeakLambda(this, [this](const FString& Err) { OnConnectionError(Err); });
+    WebSocket->OnClosed().AddWeakLambda(this, [this](int32 Code, const FString& Reason, bool Clean) { OnClosed(Code, Reason, Clean); });
+    WebSocket->OnMessage().AddWeakLambda(this, [this](const FString& Msg) { OnMessage(Msg); });
 
     WebSocket->Connect();
 }

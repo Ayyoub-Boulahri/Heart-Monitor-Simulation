@@ -16,11 +16,12 @@ async def stream(websocket):
     sec_i = 0
 
     while True:
-        batch_end = min(sample_i + fs, total_samples)
         if sample_i >= total_samples:
             sample_i = 0  # loop back
             sec_i = 0
 
+        batch_end = min(sample_i + fs, total_samples)
+        
         packet = {
             "type": "waveforms",
             "fs": fs,
