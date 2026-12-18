@@ -7,13 +7,15 @@ f = h5py.File('./data/bp_dataset/Part_1.mat', 'r')
 refs = f['Part_1']
 
 fs = 125
-n_records = 5  
+# Which records to use. Run find_calm.py to list calm patients.
+# 144 = calm (HR about 79). range(5) = fast heartbeat (HR about 123).
+records = [144]
 
 ecg_all = []
 ppg_all = []
 abp_all = []
 
-for i in range(n_records):
+for i in records:
     record = np.array(f[refs[i, 0]])
     ppg_all.append(record[:, 0])
     abp_all.append(record[:, 1])

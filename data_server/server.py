@@ -1,8 +1,11 @@
 import asyncio
 import json
+import sys
 import websockets
 
-data = json.load(open('./processed/stream_ready.json'))
+# Optional: python server.py ./processed/stream_fast_hr.json
+path = sys.argv[1] if len(sys.argv) > 1 else './processed/stream_ready.json'
+data = json.load(open(path))
 fs = data['fs']
 waveforms = data['waveforms']
 vitals = data['vitals']

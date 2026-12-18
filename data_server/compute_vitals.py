@@ -13,8 +13,8 @@ peaks, _ = find_peaks(ecg, height=0.6, distance=int(0.2 * fs))
 print(f"R-peaks found: {len(peaks)}")
 
 # ABP: systolic (peaks) and diastolic (troughs) ---
-abp_peaks, _ = find_peaks(abp, distance=int(0.4 * fs))
-abp_troughs, _ = find_peaks(-abp, distance=int(0.4 * fs))
+abp_peaks, _ = find_peaks(abp, distance=int(0.6 * fs))
+abp_troughs, _ = find_peaks(-abp, distance=int(0.6 * fs))
 
 # --- Respiration (synthetic) ---
 rr = 16 + np.random.uniform(-2, 2)
@@ -40,8 +40,8 @@ for sec in range(int(len(ecg) / fs)):
     ws = sec * fs
     we = (sec + 1) * fs
 
-    # HR from R-peaks in this window
-    p_in = peaks[(peaks >= ws) & (peaks < we)]
+    # HR from R-peaks in the last 5 seconds
+    p_in = peaks[(peaks >= we - 5 * fs) & (peaks < we)]
     if len(p_in) >= 2:
         hr = 60 / (np.diff(p_in).mean() / fs)
     else:
@@ -86,4 +86,4 @@ output = {
 with open('./processed/stream_ready.json', 'w') as f:
     json.dump(output, f)
 
-print(f"Done — {len(vitals)} seconds of data → ./processed/stream_ready.json")
+print(f"Done - {len(vitals)} seconds of data -> ./processed/stream_ready.json")
