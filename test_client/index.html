@@ -54,7 +54,7 @@
             ctx.fillText(ch.label, 5, 15);
         }
 
-        const ws = new WebSocket('ws://localhost:8765');
+        const ws = new WebSocket('ws://10.194.88.158:8765');
 
         ws.onmessage = (event) => {
             const pkt = JSON.parse(event.data);

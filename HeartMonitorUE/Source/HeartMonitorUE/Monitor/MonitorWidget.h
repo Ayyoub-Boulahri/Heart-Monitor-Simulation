@@ -30,14 +30,17 @@ public:
     virtual void NativeDestruct() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
     virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
-        const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
-        int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+    const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+    int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
     UPROPERTY(BlueprintReadOnly)
     UMonitorWSClient* WSClient;
 
     UPROPERTY(BlueprintAssignable)
     FOnHeartbeat OnHeartbeat;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Monitor")
+    FString ServerURL = TEXT("ws://localhost:8765");
 
     // Old text blocks. The whole screen is now drawn in NativePaint, so these are hidden.
     UPROPERTY(meta = (BindWidgetOptional)) class UTextBlock* HRText;

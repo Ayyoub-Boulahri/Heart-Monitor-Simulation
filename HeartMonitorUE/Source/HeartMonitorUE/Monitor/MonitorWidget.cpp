@@ -244,7 +244,7 @@ void UMonitorWidget::NativeConstruct()
 
     WSClient = NewObject<UMonitorWSClient>(this);
     WSClient->OnVitalsReceived.AddDynamic(this, &UMonitorWidget::OnVitals);
-    WSClient->Connect(TEXT("ws://localhost:8765"));
+    WSClient->Connect(ServerURL);
 }
 
 void UMonitorWidget::NativeDestruct()
