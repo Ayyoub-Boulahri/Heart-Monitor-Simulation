@@ -295,7 +295,18 @@ void UMonitorWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
     const int32 Count = FMath::Min(Wanted, Available);
     for (int32 i = 0; i < Count; ++i)
     {
-        ECG.Push(ECGQueue[i]);
+        const float Sample = ECGQueue[i];
+        ECG.Push(Sample);
+
+        // Beep when the ECG rises through 0.6, at most once every 0.2 s
+        ++SamplesSinceBeat;
+        if (LastECG < 0.6f && Sample >= 0.6f && SamplesSinceBeat > 25)
+        {
+            SamplesSinceBeat = 0;
+            OnHeartbeat.Broadcast();
+        }
+        LastECG = Sample;
+        
         PPG.Push(PPGQueue[i]);
         ETCO2.Push(ETCO2Queue[i]);
     }

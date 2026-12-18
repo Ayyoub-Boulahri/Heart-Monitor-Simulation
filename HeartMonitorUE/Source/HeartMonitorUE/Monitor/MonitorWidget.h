@@ -18,6 +18,8 @@ struct FWaveTrace
     int32 NumValid() const { return bScreenFull ? Screen.Num() : SweepPos; }
 };
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHeartbeat);
+
 UCLASS()
 class HEARTMONITORUE_API UMonitorWidget : public UUserWidget
 {
@@ -33,6 +35,9 @@ public:
 
     UPROPERTY(BlueprintReadOnly)
     UMonitorWSClient* WSClient;
+
+    UPROPERTY(BlueprintAssignable)
+    FOnHeartbeat OnHeartbeat;
 
     // Old text blocks. The whole screen is now drawn in NativePaint, so these are hidden.
     UPROPERTY(meta = (BindWidgetOptional)) class UTextBlock* HRText;
@@ -57,6 +62,8 @@ private:
     bool bHasVitals = false;
     bool bPlaying = false;
     float SampleClock = 0.f;
+    float LastECG = 0.f;
+    int32 SamplesSinceBeat = 0;
 
     UFUNCTION()
     void OnVitals(const FVitalsData& V);
